@@ -455,6 +455,17 @@
 
 
 
+        .header-status {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-status .status-dot {
+            width: 7px;
+            height: 7px;
+            margin-right: 6px;
+        }
+
         .footer-caption {
             text-align: center;
             text-transform: uppercase;
@@ -536,7 +547,10 @@
         <div class="card">
             <div class="section-header">
                 <span class="section-title">Bridge</span>
-                <span class="section-subtitle">Start, stop, inspect</span>
+                <span class="section-subtitle header-status">
+                    <span class="status-dot" id="connectionStatus"></span>
+                    <span id="connectionText">Disconnected</span>
+                </span>
             </div>
             <div class="button-grid">
                 <button onclick="startBridge()" id="startButton">Start Bridge</button>
@@ -548,7 +562,7 @@
                 <div class="log-entry info">neXus Edit Assist UXP Bridge loaded</div>
                 <div class="log-entry info">Ready to pair and start the bridge connection</div>
             </div>
-            <p class="section-note">Reload the panel after updating plugin code so Premiere isn't running stale JavaScript in memory.</p>
+            <p class="section-note">Reload the panel after code changes - Premiere keeps the old JavaScript in memory.</p>
         </div>
 
         <!-- Command Queue -->
