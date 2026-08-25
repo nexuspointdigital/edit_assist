@@ -24,7 +24,7 @@ const PAIRING_URL =
 const STORAGE_KEY_TOKEN = 'nexus_device_token';
 const STORAGE_KEY_USER_ID = 'nexus_user_id';
 const STORAGE_KEY_DISPLAY_NAME = 'nexus_display_name';
-const CLIENT_NAME = 'neXus Edit Assist MCP Bridge';
+const CLIENT_NAME = 'neXus Edit Assist UXP Bridge';
 const CLIENT_VERSION = '1.0.0';
 
 function uint8ArrayToString(uint8Array) {

@@ -451,7 +451,7 @@ class MCPPremiereBridge {
     }
 
     async startBridge() {
-        this.log('Starting MCP Bridge...', 'info');
+        this.log('Starting UXP Bridge...', 'info');
 
         if (!this.tempFolderToken) {
             this.log('Please select temp folder first', 'warning');
@@ -473,7 +473,7 @@ class MCPPremiereBridge {
     }
 
     stopBridge() {
-        this.log('Stopping MCP Bridge...', 'info');
+        this.log('Stopping UXP Bridge...', 'info');
         this.isConnected = false;
         this.stopCommandPolling();
         this.updateUI();

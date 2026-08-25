@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>neXus Edit Assist MCP Bridge</title>
+    <title>neXus Edit Assist UXP Bridge</title>
     <style>
         * {
             box-sizing: border-box;
@@ -277,6 +277,7 @@
         .log-container {
             background-color: #0a1420;
             border-radius: 8px;
+            margin-top: 12px;
             padding: 4px;
             max-height: 220px;
             overflow-y: auto;
@@ -453,22 +454,18 @@
         .advanced-toggle {
             width: 100%;
             padding: 12px 16px;
-            background-color: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            background-color: #17273b;
+            border: 1px solid #24384f;
             color: #c9d5e0;
             text-align: center;
             text-transform: uppercase;
             letter-spacing: 1px;
             font-size: 11px;
+            margin-bottom: 16px;
         }
 
         .advanced-toggle:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-        }
-
-        .advanced-caret {
-            font-size: 10px;
-            color: #6b7f93;
+            background-color: #1d3049;
         }
 
         #advancedBody.collapsed {
@@ -601,21 +598,6 @@
             </div>
         </div>
 
-        <!-- Controls -->
-        <div class="card">
-            <div class="section-header">
-                <span class="section-title">Controls</span>
-                <span class="section-subtitle">Start, stop, inspect</span>
-            </div>
-            <div class="button-grid">
-                <button onclick="startBridge()" id="startButton">Start Bridge</button>
-                <button class="secondary" onclick="stopBridge()" id="stopButton" disabled>Stop Bridge</button>
-                <button class="diagnostic" onclick="testConnection()" id="testButton">Test Connection</button>
-                <button class="secondary" onclick="clearLog()" id="clearButton">Clear Log</button>
-            </div>
-            <p class="section-note">Reload the panel after updating plugin code so Premiere isn't running stale JavaScript in memory. Once paired and the bridge is started, connect from Claude Code or another MCP client using the same temp directory.</p>
-        </div>
-
         <!-- Command Queue -->
         <div class="card">
             <div class="section-header">
@@ -627,16 +609,23 @@
             </div>
         </div>
 
-        <!-- Activity Log -->
+        <!-- Bridge: the controls and the telemetry they produce, in one card -->
         <div class="card">
             <div class="section-header">
-                <span class="section-title">Activity Log</span>
-                <span class="section-subtitle">Bridge telemetry</span>
+                <span class="section-title">Bridge</span>
+                <span class="section-subtitle">Start, stop, inspect</span>
+            </div>
+            <div class="button-grid">
+                <button onclick="startBridge()" id="startButton">Start Bridge</button>
+                <button class="secondary" onclick="stopBridge()" id="stopButton" disabled>Stop Bridge</button>
+                <button class="diagnostic" onclick="testConnection()" id="testButton">Test Connection</button>
+                <button class="secondary" onclick="clearLog()" id="clearButton">Clear Log</button>
             </div>
             <div class="log-container" id="logContainer">
-                <div class="log-entry info">neXus Edit Assist MCP Bridge loaded</div>
+                <div class="log-entry info">neXus Edit Assist UXP Bridge loaded</div>
                 <div class="log-entry info">Ready to pair and start the bridge connection</div>
             </div>
+            <p class="section-note">Reload the panel after updating plugin code so Premiere isn't running stale JavaScript in memory.</p>
         </div>
 
         </div><!-- /advancedBody -->
@@ -722,6 +711,31 @@
             };
         })();
 
+        // scrollIntoView needs a scrollable ancestor and UXP does not reliably
+        // walk up to the panel's scroller, so nothing moved when Advanced opened
+        // inside Premiere. Work out the absolute offset and drive scrollTop
+        // directly on every candidate scroller - whichever one is real takes it,
+        // the rest ignore it harmlessly.
+        function scrollTo_(el) {
+            if (!el) return;
+            function go() {
+                var top = 0, node = el;
+                while (node) { top += node.offsetTop || 0; node = node.offsetParent; }
+                top = top > 8 ? top - 8 : 0;
+                var candidates = [document.scrollingElement, document.documentElement, document.body, el.parentNode];
+                for (var i = 0; i < candidates.length; i++) {
+                    var c = candidates[i];
+                    if (!c) continue;
+                    try { c.scrollTop = top; } catch (e) {}
+                }
+                try { el.scrollIntoView(); } catch (e) {}
+            }
+            // The section was display:none a moment ago; let layout settle before
+            // measuring, then try once more in case UXP lays out late.
+            setTimeout(go, 0);
+            setTimeout(go, 140);
+        }
+
         function toggleAdvanced() {
             var body = document.getElementById('advancedBody');
             var toggle = document.getElementById('advancedToggle');
@@ -732,16 +746,7 @@
             // Opening a section below the fold and leaving the panel where it was
             // just looks like nothing happened. Scroll to it, and on close come
             // back up to the toggle rather than stranding the view in blank space.
-            var target = hidden ? body : toggle;
-            try {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } catch (e) {
-                // UXP has been known to ignore the options object; plain call, then
-                // a manual offset as a last resort.
-                try { target.scrollIntoView(); } catch (e2) {
-                    if (target.offsetTop) window.scrollTo(0, target.offsetTop - 8);
-                }
-            }
+            scrollTo_(hidden ? body : toggle);
         }
     </script>
 </body>
