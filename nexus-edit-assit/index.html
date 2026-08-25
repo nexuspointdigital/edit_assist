@@ -451,30 +451,9 @@
         }
 
         /* Advanced disclosure ------------------------------------------- */
-        .advanced-toggle {
-            width: 100%;
-            padding: 12px 16px;
-            background-color: #17273b;
-            border: 1px solid #24384f;
-            color: #c9d5e0;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 11px;
-            margin-bottom: 16px;
-        }
 
-        .advanced-toggle:hover {
-            background-color: #1d3049;
-        }
 
-        #advancedBody.collapsed {
-            display: none;
-        }
 
-        #advancedBody {
-            margin-top: 16px;
-        }
 
         .footer-caption {
             text-align: center;
@@ -505,8 +484,8 @@
                     <div class="stat-value" id="statMode">UXP Runtime</div>
                 </div>
                 <div class="stat-tile">
-                    <div class="stat-label">Path</div>
-                    <div class="stat-value" id="statPath">/tmp/…bridge</div>
+                    <div class="stat-label">Transport</div>
+                    <div class="stat-value" id="statPath">Cloud Relay</div>
                 </div>
                 <div class="stat-tile">
                     <div class="stat-label">Control</div>
@@ -551,63 +530,7 @@
             </div>
         </div>
 
-        <!-- Status -->
-        <div class="card">
-            <div class="section-header">
-                <span class="section-title">Status</span>
-                <span class="section-subtitle">Live bridge + host checks</span>
-            </div>
-            <div class="status-grid">
-                <div class="status-tile">
-                    <div class="status-label">Bridge</div>
-                    <div class="status-indicator">
-                        <div class="status-dot" id="connectionStatus"></div>
-                        <span class="status-text" id="connectionText">Disconnected</span>
-                    </div>
-                </div>
-                <div class="status-tile">
-                    <div class="status-label">Premiere</div>
-                    <div class="status-indicator">
-                        <div class="status-dot" id="serverStatus"></div>
-                        <span class="status-text" id="serverText">Not Running</span>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Advanced: the machinery. Pairing and status are what an editor
-             needs day to day; ports, temp paths, the queue and the log are for
-             when something is wrong. -->
-        <button class="advanced-toggle" onclick="toggleAdvanced()" id="advancedToggle">Show Advanced Settings</button>
-
-        <div id="advancedBody" class="collapsed">
-
-        <!-- Configuration -->
-        <div class="card">
-            <div class="section-header">
-                <span class="section-title">Configuration</span>
-                <span class="section-subtitle">Shared temp directory</span>
-            </div>
-            <label class="field-label">MCP Server Port</label>
-            <input type="text" id="serverPort" placeholder="3300" value="3300">
-            <label class="field-label">Temp Directory</label>
-            <input type="text" id="tempDirectory" placeholder="Temp Directory Path" value="/tmp/premiere-mcp-bridge" readonly>
-            <div class="button-grid">
-                <button class="secondary" onclick="selectTempFolder()">Select Temp Folder</button>
-                <button onclick="saveConfig()">Save Configuration</button>
-            </div>
-        </div>
-
-        <!-- Command Queue -->
-        <div class="card">
-            <div class="section-header">
-                <span class="section-title">Command Queue</span>
-                <span class="section-subtitle">Most recent tasks</span>
-            </div>
-            <div class="command-queue" id="commandQueue">
-                No commands in queue
-            </div>
-        </div>
 
         <!-- Bridge: the controls and the telemetry they produce, in one card -->
         <div class="card">
@@ -628,7 +551,17 @@
             <p class="section-note">Reload the panel after updating plugin code so Premiere isn't running stale JavaScript in memory.</p>
         </div>
 
-        </div><!-- /advancedBody -->
+        <!-- Command Queue -->
+        <div class="card">
+            <div class="section-header">
+                <span class="section-title">Command Queue</span>
+                <span class="section-subtitle">Most recent tasks</span>
+            </div>
+            <div class="command-queue" id="commandQueue">
+                No commands in queue
+            </div>
+        </div>
+
 
         <div class="footer-caption">neXus Edit Assist UXP Bridge</div>
     </div>
@@ -711,43 +644,6 @@
             };
         })();
 
-        // scrollIntoView needs a scrollable ancestor and UXP does not reliably
-        // walk up to the panel's scroller, so nothing moved when Advanced opened
-        // inside Premiere. Work out the absolute offset and drive scrollTop
-        // directly on every candidate scroller - whichever one is real takes it,
-        // the rest ignore it harmlessly.
-        function scrollTo_(el) {
-            if (!el) return;
-            function go() {
-                var top = 0, node = el;
-                while (node) { top += node.offsetTop || 0; node = node.offsetParent; }
-                top = top > 8 ? top - 8 : 0;
-                var candidates = [document.scrollingElement, document.documentElement, document.body, el.parentNode];
-                for (var i = 0; i < candidates.length; i++) {
-                    var c = candidates[i];
-                    if (!c) continue;
-                    try { c.scrollTop = top; } catch (e) {}
-                }
-                try { el.scrollIntoView(); } catch (e) {}
-            }
-            // The section was display:none a moment ago; let layout settle before
-            // measuring, then try once more in case UXP lays out late.
-            setTimeout(go, 0);
-            setTimeout(go, 140);
-        }
-
-        function toggleAdvanced() {
-            var body = document.getElementById('advancedBody');
-            var toggle = document.getElementById('advancedToggle');
-            var hidden = body.classList.contains('collapsed');
-            if (hidden) { body.classList.remove('collapsed'); } else { body.classList.add('collapsed'); }
-            toggle.textContent = hidden ? 'Hide Advanced Settings' : 'Show Advanced Settings';
-
-            // Opening a section below the fold and leaving the panel where it was
-            // just looks like nothing happened. Scroll to it, and on close come
-            // back up to the toggle rather than stranding the view in blank space.
-            scrollTo_(hidden ? body : toggle);
-        }
     </script>
 </body>
 </html>
