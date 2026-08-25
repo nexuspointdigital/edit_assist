@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>neXus Edit Assist MCP Bridge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            height: 100%;
+            background-color: #0a1420;
+        }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 16px;
+            min-height: 100%;
+            background-color: #0a1420;
+            color: #e6edf3;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: #101c2c;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .hero {
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 60%),
+                        linear-gradient(180deg, #12233a 0%, #0e1b2c 100%);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 11px;
+            color: #38bdf8;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .hero h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 10px 0;
+        }
+
+        .hero p {
+            color: #9fb0c3;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0 0 18px 0;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-tile {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .stat-label {
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #6b7f93;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #e6edf3;
+            word-break: break-word;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 1px;
+            font-weight: 700;
+            color: #e6edf3;
+        }
+
+        .section-subtitle {
+            font-size: 11px;
+            color: #6b7f93;
+        }
+
+        .section-note {
+            font-size: 11.5px;
+            color: #7c8ea3;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+            flex-shrink: 0;
+            background-color: #e5484d;
+        }
+
+        .status-dot.connected {
+            background-color: #3fb950;
+        }
+
+        .status-dot.disconnected {
+            background-color: #e5484d;
+        }
+
+        .status-dot.connecting {
+            background-color: #d29922;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .status-tile {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .status-tile .status-label {
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #6b7f93;
+            margin-bottom: 8px;
+        }
+
+        .status-tile .status-indicator {
+            margin-bottom: 0;
+        }
+
+        .status-tile span.status-text {
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        label.field-label {
+            display: block;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #6b7f93;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"], input[type="number"] {
+            background-color: #0a1420;
+            color: #e6edf3;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 12px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        button {
+            appearance: none;
+            -webkit-appearance: none;
+            box-shadow: none;
+            outline: none;
+            background-color: #38bdf8;
+            color: #07131f;
+            border: 1px solid transparent;
+            padding: 9px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        button:hover {
+            background-color: #7dd3fc;
+        }
+
+        button:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        button:active {
+            background-color: #0ea5e9;
+        }
+
+        button:disabled {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.07);
+            color: #5b6b7d;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #c9d5e0;
+        }
+
+        button.secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+
+        button.secondary:active {
+            background-color: rgba(255, 255, 255, 0.14);
+        }
+
+        button.diagnostic {
+            background-color: rgba(63, 185, 80, 0.14);
+            border-color: rgba(63, 185, 80, 0.3);
+            color: #7ee2a8;
+        }
+
+        button.diagnostic:hover {
+            background-color: rgba(63, 185, 80, 0.22);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .button-grid button {
+            width: 100%;
+        }
+
+        .log-container {
+            background-color: #0a1420;
+            border-radius: 8px;
+            padding: 4px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            padding: 8px 10px;
+            margin: 6px;
+            border-left: 2px solid rgba(56, 189, 248, 0.4);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 0 6px 6px 0;
+            color: #a6d3f2;
+        }
+
+        .log-entry.warning {
+            border-left-color: #d29922;
+            color: #e3c46b;
+        }
+
+        .log-entry.error {
+            border-left-color: #e5484d;
+            color: #f28b8f;
+        }
+
+        .command-queue {
+            background-color: #0a1420;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #6b7f93;
+        }
+
+        .command-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #c9d5e0;
+        }
+
+        .command-item:last-child {
+            border-bottom: none;
+        }
+
+        .command-status {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .command-status.pending {
+            background-color: rgba(210, 153, 34, 0.2);
+            color: #d29922;
+        }
+
+        .command-status.executing {
+            background-color: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+        }
+
+        .command-status.completed {
+            background-color: rgba(63, 185, 80, 0.2);
+            color: #3fb950;
+        }
+
+        .command-status.error {
+            background-color: rgba(229, 72, 77, 0.2);
+            color: #e5484d;
+        }
+
+        .hidden-section {
+            display: none;
+        }
+
+        #pairingCodeInput {
+            letter-spacing: 4px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* Hero identity ---------------------------------------------- */
+        .hero-head {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .hero-logo {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            margin-right: 18px;
+        }
+
+        .hero-head h1 {
+            margin: 0;
+            line-height: 1.15;
+        }
+
+        .hero-titles {
+            min-width: 0;
+        }
+
+        /* As a kicker it sits tight under the title, not floating above it. */
+        .hero-titles .eyebrow {
+            margin-bottom: 0;
+            margin-top: 5px;
+        }
+
+        /* Pairing code — six boxes, matching the dashboard's code display -- */
+        /* Boxes and the button on one line - the code and the thing you do with
+           it belong together, and the panel is narrow enough that stacking them
+           wasted a row. */
+        .pair-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .code-boxes {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            max-width: 216px;
+            margin-right: 10px;
+        }
+
+        .code-boxes input + input {
+            margin-left: 6px;
+        }
+
+        .code-boxes input {
+            width: 100%;
+            margin-bottom: 0;
+            padding: 0;
+            height: 34px;
+            line-height: 34px;
+            text-align: center;
+            text-align-last: center;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            background-color: #0a1420;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: #ffffff;
+        }
+
+        .code-boxes input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            background-color: rgba(56, 189, 248, 0.06);
+        }
+
+        .code-boxes input.filled {
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        #pairButton {
+            flex-shrink: 0;
+            height: 34px;
+            padding: 0 16px;
+        }
+
+        /* Advanced disclosure ------------------------------------------- */
+        .advanced-toggle {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #c9d5e0;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 11px;
+        }
+
+        .advanced-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .advanced-caret {
+            font-size: 10px;
+            color: #6b7f93;
+        }
+
+        #advancedBody.collapsed {
+            display: none;
+        }
+
+        #advancedBody {
+            margin-top: 16px;
+        }
+
+        .footer-caption {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: #4a5a6c;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Hero -->
+        <div class="card hero">
+            <div class="hero-head">
+                <img class="hero-logo" src="icons/nexus-logo.png" alt="neXus">
+                <div class="hero-titles">
+                    <h1>Edit Assist UXP Bridge</h1>
+                    <div class="eyebrow">neXus AI Production Suite</div>
+                </div>
+            </div>
+            <p>Real-time connection between neXus Production Suite tools and Premiere Pro. Sign in, start the bridge, and the plugin executes commands directly inside Premiere via crash-safe API.</p>
+            <div class="stat-grid">
+                <div class="stat-tile">
+                    <div class="stat-label">Mode</div>
+                    <div class="stat-value" id="statMode">UXP Runtime</div>
+                </div>
+                <div class="stat-tile">
+                    <div class="stat-label">Path</div>
+                    <div class="stat-value" id="statPath">/tmp/…bridge</div>
+                </div>
+                <div class="stat-tile">
+                    <div class="stat-label">Control</div>
+                    <div class="stat-value">Live Queue</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account (Base44 is our backend, not part of the product surface) -->
+        <div class="card">
+            <div class="section-header">
+                <span class="section-title">Account</span>
+                <span class="section-subtitle">Device pairing</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="authStatus"></div>
+                <span class="status-text" id="authText">Not signed in</span>
+            </div>
+
+            <div id="pairing-signed-out">
+                <label class="field-label">Pairing code</label>
+                <div class="pair-row">
+                    <div class="code-boxes" id="codeBoxes">
+                        <input type="text" maxlength="1" data-i="0">
+                        <input type="text" maxlength="1" data-i="1">
+                        <input type="text" maxlength="1" data-i="2">
+                        <input type="text" maxlength="1" data-i="3">
+                        <input type="text" maxlength="1" data-i="4">
+                        <input type="text" maxlength="1" data-i="5">
+                    </div>
+                    <button onclick="claimPairingCode()" id="pairButton">Pair</button>
+                </div>
+                <!-- bridge.js reads the code from #pairingCodeInput and clears it on
+                     success, so it stays as the single source of truth. The six boxes
+                     above mirror into it on every keystroke. -->
+                <input type="text" id="pairingCodeInput" maxlength="6" style="display:none;">
+                <p class="section-note">Generate a code from the neXus Edit Assist dashboard, then enter it here.</p>
+            </div>
+
+            <div id="pairing-signed-in" class="hidden-section">
+                <button class="secondary" onclick="signOutPlugin()" id="signOutButton">Sign Out</button>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="card">
+            <div class="section-header">
+                <span class="section-title">Status</span>
+                <span class="section-subtitle">Live bridge + host checks</span>
+            </div>
+            <div class="status-grid">
+                <div class="status-tile">
+                    <div class="status-label">Bridge</div>
+                    <div class="status-indicator">
+                        <div class="status-dot" id="connectionStatus"></div>
+                        <span class="status-text" id="connectionText">Disconnected</span>
+                    </div>
+                </div>
+                <div class="status-tile">
+                    <div class="status-label">Premiere</div>
+                    <div class="status-indicator">
+                        <div class="status-dot" id="serverStatus"></div>
+                        <span class="status-text" id="serverText">Not Running</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced: the machinery. Pairing and status are what an editor
+             needs day to day; ports, temp paths, the queue and the log are for
+             when something is wrong. -->
+        <button class="advanced-toggle" onclick="toggleAdvanced()" id="advancedToggle">Show Advanced Settings</button>
+
+        <div id="advancedBody" class="collapsed">
+
+        <!-- Configuration -->
+        <div class="card">
+            <div class="section-header">
+                <span class="section-title">Configuration</span>
+                <span class="section-subtitle">Shared temp directory</span>
+            </div>
+            <label class="field-label">MCP Server Port</label>
+            <input type="text" id="serverPort" placeholder="3300" value="3300">
+            <label class="field-label">Temp Directory</label>
+            <input type="text" id="tempDirectory" placeholder="Temp Directory Path" value="/tmp/premiere-mcp-bridge" readonly>
+            <div class="button-grid">
+                <button class="secondary" onclick="selectTempFolder()">Select Temp Folder</button>
+                <button onclick="saveConfig()">Save Configuration</button>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="card">
+            <div class="section-header">
+                <span class="section-title">Controls</span>
+                <span class="section-subtitle">Start, stop, inspect</span>
+            </div>
+            <div class="button-grid">
+                <button onclick="startBridge()" id="startButton">Start Bridge</button>
+                <button class="secondary" onclick="stopBridge()" id="stopButton" disabled>Stop Bridge</button>
+                <button class="diagnostic" onclick="testConnection()" id="testButton">Test Connection</button>
+                <button class="secondary" onclick="clearLog()" id="clearButton">Clear Log</button>
+            </div>
+            <p class="section-note">Reload the panel after updating plugin code so Premiere isn't running stale JavaScript in memory. Once paired and the bridge is started, connect from Claude Code or another MCP client using the same temp directory.</p>
+        </div>
+
+        <!-- Command Queue -->
+        <div class="card">
+            <div class="section-header">
+                <span class="section-title">Command Queue</span>
+                <span class="section-subtitle">Most recent tasks</span>
+            </div>
+            <div class="command-queue" id="commandQueue">
+                No commands in queue
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card">
+            <div class="section-header">
+                <span class="section-title">Activity Log</span>
+                <span class="section-subtitle">Bridge telemetry</span>
+            </div>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry info">neXus Edit Assist MCP Bridge loaded</div>
+                <div class="log-entry info">Ready to pair and start the bridge connection</div>
+            </div>
+        </div>
+
+        </div><!-- /advancedBody -->
+
+        <div class="footer-caption">neXus Edit Assist UXP Bridge</div>
+    </div>
+
+    <script src="bridge.js"></script>
+    <script>
+        // Six boxes, one hidden value. Typing advances, backspace retreats, and a
+        // pasted or typed six-digit code spreads across the boxes rather than
+        // landing entirely in the first one.
+        (function () {
+            var wrap = document.getElementById('codeBoxes');
+            var mirror = document.getElementById('pairingCodeInput');
+            if (!wrap || !mirror) return;
+            var boxes = wrap.querySelectorAll('input');
+
+            function sync() {
+                var code = '';
+                for (var i = 0; i < boxes.length; i++) {
+                    var v = (boxes[i].value || '').replace(/[^0-9]/g, '');
+                    boxes[i].value = v;
+                    if (v) { boxes[i].classList.add('filled'); } else { boxes[i].classList.remove('filled'); }
+                    code += v;
+                }
+                mirror.value = code;
+            }
+
+            function spread(text, from) {
+                var digits = String(text || '').replace(/[^0-9]/g, '').split('');
+                if (!digits.length) return false;
+                for (var i = 0; i < digits.length && from + i < boxes.length; i++) {
+                    boxes[from + i].value = digits[i];
+                }
+                var last = Math.min(from + digits.length, boxes.length - 1);
+                boxes[last].focus();
+                sync();
+                return true;
+            }
+
+            for (var i = 0; i < boxes.length; i++) {
+                (function (box, idx) {
+                    box.addEventListener('input', function () {
+                        // More than one character means a paste or a fast typist.
+                        if (box.value.length > 1) { spread(box.value, idx); return; }
+                        sync();
+                        if (box.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+                    });
+                    box.addEventListener('keydown', function (e) {
+                        if (e.key === 'Backspace' && !box.value && idx > 0) {
+                            boxes[idx - 1].value = '';
+                            boxes[idx - 1].focus();
+                            sync();
+                        } else if (e.key === 'ArrowLeft' && idx > 0) {
+                            boxes[idx - 1].focus();
+                        } else if (e.key === 'ArrowRight' && idx < boxes.length - 1) {
+                            boxes[idx + 1].focus();
+                        } else if (e.key === 'Enter') {
+                            claimPairingCode();
+                        }
+                    });
+                    box.addEventListener('paste', function (e) {
+                        var t = e.clipboardData && e.clipboardData.getData('text');
+                        if (t && spread(t, idx)) e.preventDefault();
+                    });
+                })(boxes[i], i);
+            }
+
+            // bridge.js clears the mirror on a successful pair; clear the boxes to
+            // match so a later sign-out does not reveal a stale code.
+            var original = window.claimPairingCode;
+            if (typeof original !== 'function') return;
+            window.claimPairingCode = function () {
+                var r = original.apply(this, arguments);
+                Promise.resolve(r).then(function () {
+                    if (!mirror.value) {
+                        for (var i = 0; i < boxes.length; i++) boxes[i].value = '';
+                        sync();
+                    }
+                }).catch(function () {});
+                return r;
+            };
+        })();
+
+        function toggleAdvanced() {
+            var body = document.getElementById('advancedBody');
+            var toggle = document.getElementById('advancedToggle');
+            var hidden = body.classList.contains('collapsed');
+            if (hidden) { body.classList.remove('collapsed'); } else { body.classList.add('collapsed'); }
+            toggle.textContent = hidden ? 'Hide Advanced Settings' : 'Show Advanced Settings';
+
+            // Opening a section below the fold and leaving the panel where it was
+            // just looks like nothing happened. Scroll to it, and on close come
+            // back up to the toggle rather than stranding the view in blank space.
+            var target = hidden ? body : toggle;
+            try {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (e) {
+                // UXP has been known to ignore the options object; plain call, then
+                // a manual offset as a last resort.
+                try { target.scrollIntoView(); } catch (e2) {
+                    if (target.offsetTop) window.scrollTo(0, target.offsetTop - 8);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
